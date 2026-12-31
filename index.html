@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'Georgia', serif;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+
+  /* ── LANDING ── */
+  #landing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    gap: 24px;
+  }
+
+  #landing p {
+    color: #ffffff44;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+  }
+
+  #btn {
+    background: transparent;
+    border: 1px solid #ffffff33;
+    color: #fff;
+    font-size: clamp(22px, 7vw, 42px);
+    letter-spacing: 6px;
+    padding: clamp(18px, 4vw, 28px) clamp(28px, 8vw, 60px);
+    cursor: pointer;
+    text-transform: uppercase;
+    font-family: 'Georgia', serif;
+    position: relative;
+    overflow: hidden;
+    transition: letter-spacing 0.4s ease, border-color 0.4s ease;
+  }
+
+  /* animated border on button */
+  #btn::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #fff6, transparent);
+    background-size: 200% 100%;
+    animation: btnshine 2.5s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes btnshine {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  #btn:active { letter-spacing: 10px; border-color: #ffffff88; }
+
+  /* ── EXPERIENCE ── */
+  #experience {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── TOP HALF: CREDITS ── */
+  #credits-wrap {
+    width: 100%;
+    height: 50%;
+    overflow: hidden;
+    position: relative;
+    background: #0a0a0a;
+  }
+
+  #credits-wrap::before,
+  #credits-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 60px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #credits-wrap::before {
+    top: 0;
+    background: linear-gradient(to bottom, #0a0a0a, transparent);
+  }
+  #credits-wrap::after {
+    display: none;
+  }
+
+  #credits {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    padding: 0 clamp(20px, 6vw, 48px);
+    will-change: transform;
+  }
+
+  #credits p {
+    font-size: clamp(13px, 3.8vw, 18px);
+    line-height: 2.4;
+    color: #ffffffbb;
+    font-style: italic;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── BOTTOM HALF: CARD ── */
+  #card-wrap {
+    width: 100%;
+    height: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    perspective: 1000px;
+    background: #060606;
+    border-top: 1px solid #ffffff0d;
+    position: relative;
+  }
+
+  /* animated glow border around the card container */
+  .card-glow {
+    position: relative;
+    border-radius: 20px;
+    padding: 3px;
+    background: transparent;
+  }
+
+  .card-glow::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 22px;
+    background: conic-gradient(
+      from var(--angle, 0deg),
+      #111, #fff, #888, #fff, #333, #fff, #111
+    );
+    animation: spin-border 3s linear infinite;
+    z-index: 0;
+  }
+
+  .card-glow::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 22px;
+    background: conic-gradient(
+      from var(--angle, 0deg),
+      #111, #fff, #888, #fff, #333, #fff, #111
+    );
+    animation: spin-border 3s linear infinite;
+    filter: blur(10px);
+    opacity: 0.5;
+    z-index: 0;
+  }
+
+  @property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @keyframes spin-border {
+    to { --angle: 360deg; }
+  }
+
+  .card {
+    width: min(260px, 72vw);
+    height: min(320px, 38vh);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+    cursor: pointer;
+    border-radius: 18px;
+    z-index: 1;
+    background: #0a0a0a;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .card-face img,
+  .card-face video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-back { transform: rotateY(180deg); }
+
+  /* counter */
+  #card-counter {
+    font-size: 10px;
+    color: #ffffff33;
+    letter-spacing: 3px;
+    text-align: center;
+  }
+
+  /* dots */
+  #dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ffffff22;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .dot.active {
+    background: #ffffffaa;
+    transform: scale(1.4);
+  }
+
+  /* hint */
+  #hint {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: #ffffff33;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    animation: fadehint 2s ease 3.5s forwards;
+    opacity: 1;
+  }
+
+  @keyframes fadehint { to { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <p>for you</p>
+  <button id="btn" onclick="begin()">2026 IS OVER</button>
+</div>
+
+<!-- EXPERIENCE -->
+<div id="experience">
+  <div id="credits-wrap">
+    <div id="credits"><p id="msg"></p></div>
+  </div>
+
+  <div id="card-wrap">
+    <span id="hint">tap to flip</span>
+    <div class="card-glow">
+      <div class="card" id="card" onclick="flipCard()">
+        <div class="card-face card-front" id="card-front"></div>
+        <div class="card-face card-back"  id="card-back"></div>
+      </div>
+    </div>
+    <span id="card-counter"></span>
+    <div id="dots"></div>
+  </div>
+</div>
+
+<audio id="bg-audio" loop>
+  <source src="music/WhatsApp Audio 2026-12-31 at 20.17.08.mp4" type="audio/mp4">
+</audio>
+
+<script>
+const MESSAGE = `Hey babe, it's 8:00 or past when I'm creating this, but of course I had to. You said you didn't plan yours earlier today, neither did I, but I can't leave 2026 without telling you how much I love you. From your 5'7" height to your beautiful character, I wish I could hug you till the new year, but I'm sending my hugs from here, so do make sure to open your arms. I love you more than you can imagine, you have no idea. And maybe you drive me crazy sometimes, when you're annoying, or when you're just being you, but I guess that's all part of the package, isn't it? And it wouldn't be you without all the "wahala" Oluwanifemi Juliana brings, so I guess I better subscribe for another year of the fun. I love you, every part of you. And "nne", next year, ehehehehehehehe, we are attacking it head on. Money must be made. I'm so glad I have you. If I was to start counting how blessed I am to have you, January 2nd will meet me here, that's how wonderful you have been. Hugs, kisses, all of it. Do me a favour beautiful, I'm gonna need you to pick up your phone, don't mind what you're wearing, a lovely video of that face one more time for 2026. Let it all out in that video. I will be waiting. I love you.`;
+
+const CARDS = [
+  { front: { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.38 (1).jpeg' },
+    back:  { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.38 (2).jpeg' } },
+  { front: { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.38.jpeg' },
+    back:  { type: 'vid', src: 'photos/WhatsApp Video 2026-12-31 at 20.10.41.mp4' } },
+  { front: { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.39.jpeg' },
+    back:  { type: 'vid', src: 'photos/WhatsApp Video 2026-12-31 at 20.10.44.mp4' } },
+  { front: { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.40 (1).jpeg' },
+    back:  { type: 'vid', src: 'photos/WhatsApp Video 2026-12-31 at 20.13.41.mp4' } },
+  { front: { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.40.jpeg' },
+    back:  { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.41.jpeg' } },
+  { front: { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.45 (1).jpeg' },
+    back:  { type: 'img', src: 'photos/WhatsApp Image 2026-12-31 at 20.10.45.jpeg' } },
+];
+
+let currentCard = 0;
+let isFlipped = false;
+let flipInProgress = false;
+let autoFlipTimer = null;
+let autoNextTimer = null;
+
+function begin() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('experience').style.display = 'flex';
+  document.getElementById('bg-audio').volume = 0.7;
+  document.getElementById('bg-audio').play().catch(() => {});
+  startCredits();
+  buildDots();
+  loadCard(0);
+  scheduleAutoFlip();
+}
+
+function startCredits() {
+  document.getElementById('msg').textContent = MESSAGE;
+  const wrap = document.getElementById('credits-wrap');
+  const credits = document.getElementById('credits');
+  setTimeout(() => {
+    const wrapH = wrap.offsetHeight;
+    const textH = credits.offsetHeight;
+    let pos = wrapH;
+    credits.style.transform = `translateY(${pos}px)`;
+    function scroll() {
+      pos -= 0.25;
+      if (pos < -(textH + 80)) pos = wrapH + 80;
+      credits.style.transform = `translateY(${pos}px)`;
+      requestAnimationFrame(scroll);
+    }
+    requestAnimationFrame(scroll);
+  }, 300);
+}
+
+function loadCard(index) {
+  const data = CARDS[index];
+  const front = document.getElementById('card-front');
+  const back  = document.getElementById('card-back');
+  document.querySelectorAll('.card-face video').forEach(v => v.pause());
+  front.innerHTML = '';
+  back.innerHTML  = '';
+  front.appendChild(makeMedia(data.front));
+  back.appendChild(makeMedia(data.back));
+  document.getElementById('card-counter').textContent = `${index + 1} / ${CARDS.length}`;
+  isFlipped = false;
+  document.getElementById('card').classList.remove('flipped');
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === index));
+}
+
+function makeMedia(item) {
+  if (item.type === 'img') {
+    const img = document.createElement('img');
+    img.src = item.src;
+    img.draggable = false;
+    return img;
+  }
+  const vid = document.createElement('video');
+  vid.src = item.src;
+  vid.muted = true;
+  vid.loop = true;
+  vid.playsInline = true;
+  vid.autoplay = false;
+  return vid;
+}
+
+function flipCard() {
+  if (flipInProgress) return;
+  flipInProgress = true;
+  clearTimeout(autoFlipTimer);
+  clearTimeout(autoNextTimer);
+  isFlipped = !isFlipped;
+  document.getElementById('card').classList.toggle('flipped', isFlipped);
+  if (isFlipped) {
+    const v = document.querySelector('#card-back video');
+    if (v) v.play().catch(() => {});
+  } else {
+    const v = document.querySelector('#card-back video');
+    if (v) v.pause();
+  }
+  setTimeout(() => {
+    flipInProgress = false;
+    autoNextTimer = setTimeout(nextCard, 5000);
+  }, 1900);
+}
+
+function nextCard() {
+  currentCard = (currentCard + 1) % CARDS.length;
+  loadCard(currentCard);
+  scheduleAutoFlip();
+}
+
+function scheduleAutoFlip() {
+  clearTimeout(autoFlipTimer);
+  clearTimeout(autoNextTimer);
+  autoFlipTimer = setTimeout(() => {
+    flipCard();
+    autoNextTimer = setTimeout(nextCard, 5000);
+  }, 4000);
+}
+
+function buildDots() {
+  const dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML = '';
+  CARDS.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', (e) => {
+      e.stopPropagation();
+      currentCard = i;
+      loadCard(i);
+      scheduleAutoFlip();
+    });
+    dotsEl.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>
